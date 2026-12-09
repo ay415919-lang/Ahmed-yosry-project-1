@@ -1,0 +1,576 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>قانون مور وطاقة الخوادم</title>
+<meta name="claude:search" content="موقع بحثي تفاعلي بالعربية عن قانون مور واستهلاك الطاقة في مراكز البيانات. يحتوي على شريحة ثلاثية الأبعاد، ومخطط لعدد الترانزستورات عبر السنين، ومحاكاة لمركز بيانات يكبر مع الطلب. مناسب لمشروع مدرسي في البرمجة والذكاء الاصطناعي.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600&family=JetBrains+Mono:wght@400;600&family=Readex+Pro:wght@400;500;600;700&display=swap">
+<style>
+/* Concept: dark engineering-lab look. A live 3D chip opens the page, a log-scale chart tells the law, a growing data-center floor shows the cost. */
+:root{
+  --bg:#080d10;
+  --surface:#0e171b;
+  --surface-2:#142229;
+  --line:#22373f;
+  --fg:#e8f1f2;
+  --muted:#93aab0;
+  --chip:#4fd6c8;
+  --energy:#ffb23e;
+  --hot:#ff6a4a;
+  --f-display:"Readex Pro","IBM Plex Sans Arabic",system-ui,sans-serif;
+  --f-body:"IBM Plex Sans Arabic","Readex Pro",system-ui,sans-serif;
+  --f-mono:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--fg);font-family:var(--f-body);font-size:16px;line-height:1.85;direction:rtl;-webkit-text-size-adjust:100%}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:60;background:var(--bg)}
+a{color:var(--chip)}
+.wrap{max-width:1080px;margin-inline:auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1,h2,h3{font-family:var(--f-display);line-height:1.35;margin:0;text-wrap:balance}
+p{margin:0}
+.mono{font-family:var(--f-mono);direction:ltr;unicode-bidi:isolate}
+.eyebrow{font-family:var(--f-display);font-size:.8rem;letter-spacing:.04em;color:var(--chip);font-weight:500}
+
+/* header */
+.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:50;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.top .wrap{display:flex;align-items:center;gap:20px;min-height:56px}
+.brand{font-family:var(--f-mono);font-size:.82rem;font-weight:600;white-space:nowrap;direction:ltr;color:var(--fg);display:flex;align-items:center;gap:8px}
+.brand i{width:9px;height:9px;border-radius:2px;background:var(--chip);box-shadow:0 0 12px var(--chip);display:inline-block}
+.nav{display:flex;gap:4px;overflow-x:auto;min-width:0;scrollbar-width:none;margin-inline-start:auto}
+.nav::-webkit-scrollbar{display:none}
+.nav a{color:var(--muted);text-decoration:none;font-size:.88rem;padding:6px 12px;border-radius:6px;white-space:nowrap}
+.nav a:hover,.nav a:focus-visible{color:var(--fg);background:var(--surface-2);outline:none}
+
+/* hero */
+.hero{padding-block:28px 40px;border-bottom:1px solid var(--line)}
+.hero-grid{display:grid;grid-template-columns:1.05fr 1fr;gap:28px;align-items:center}
+.hero h1{font-size:clamp(2rem,6.4vw,3.6rem);font-weight:700;margin-block:10px 14px}
+.hero h1 span{color:var(--energy)}
+.lead{color:var(--muted);font-size:1.08rem;max-width:34em}
+.question{margin-top:18px;padding:14px 16px;border:1px solid var(--line);border-radius:10px;background:var(--surface);display:flex;gap:12px;align-items:flex-start}
+.question b{font-family:var(--f-display);color:var(--energy);font-weight:600;white-space:nowrap}
+.question span{font-size:.97rem}
+.stage{position:relative;height:clamp(300px,52vw,470px);min-width:0;border-radius:14px;background:radial-gradient(60% 60% at 50% 55%,#10262b 0%,var(--bg) 100%);border:1px solid var(--line);overflow:hidden;touch-action:pan-y}
+.stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.stage .tag{position:absolute;inset-inline-start:12px;bottom:10px;font-family:var(--f-mono);font-size:.7rem;color:var(--muted);direction:ltr;pointer-events:none}
+.fallback{position:absolute;inset:0;display:grid;place-items:center;padding:20px;text-align:center;color:var(--muted);font-size:.9rem}
+.kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:22px}
+.kpi{padding:12px 14px;border-radius:10px;background:var(--surface);border:1px solid var(--line);min-width:0}
+.kpi .n{font-family:var(--f-mono);font-size:clamp(1.05rem,3.6vw,1.45rem);font-weight:600;direction:ltr;text-align:right}
+.kpi .n em{font-style:normal;color:var(--muted);font-weight:400}
+.kpi .l{font-size:.82rem;color:var(--muted);line-height:1.5;margin-top:2px}
+.kpi.e .n{color:var(--energy)}
+.kpi.c .n{color:var(--chip)}
+
+/* sections */
+section{padding-block:56px;border-bottom:1px solid var(--line)}
+.sec-head{max-width:46em;margin-bottom:26px;display:grid;gap:8px}
+.sec-head h2{font-size:clamp(1.55rem,4.4vw,2.2rem);font-weight:600}
+.sec-head p{color:var(--muted)}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:clamp(14px,3vw,24px);min-width:0}
+.cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.cols.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:18px;min-width:0}
+.card h3{font-size:1.05rem;font-weight:600;margin-bottom:8px}
+.card p{color:var(--muted);font-size:.95rem}
+.card .big{font-family:var(--f-mono);direction:ltr;text-align:right;font-size:2rem;font-weight:600;color:var(--energy);line-height:1.2;margin-bottom:6px}
+
+/* chart */
+.chart{direction:ltr;min-width:0}
+.chart svg{display:block;width:100%;height:auto}
+.axis{font-family:var(--f-mono);font-size:13px;fill:var(--muted)}
+.gridl{stroke:var(--line);stroke-width:1}
+.gridl.minor{opacity:.5}
+.trend{fill:none;stroke:var(--energy);stroke-width:2;stroke-dasharray:6 5}
+.pt{fill:var(--chip);stroke:var(--bg);stroke-width:2;cursor:pointer;transition:r .15s}
+.pt.on{fill:var(--energy)}
+.mk{stroke:var(--fg);stroke-width:1;stroke-dasharray:3 4;opacity:.6}
+.mkdot{fill:var(--energy);stroke:var(--bg);stroke-width:2}
+.legend{display:flex;flex-wrap:wrap;gap:16px;font-size:.82rem;color:var(--muted);margin-bottom:10px}
+.legend span{display:inline-flex;align-items:center;gap:8px}
+.legend i{display:inline-block;width:18px;height:0;border-top:2px dashed var(--energy)}
+.legend i.d{width:9px;height:9px;border:0;border-radius:50%;background:var(--chip)}
+
+/* controls */
+.ctrl{display:grid;gap:6px;margin-bottom:14px}
+.ctrl label{display:flex;justify-content:space-between;gap:12px;font-size:.92rem;align-items:baseline}
+.ctrl label b{font-family:var(--f-mono);color:var(--energy);direction:ltr;font-weight:600}
+input[type=range]{width:100%;accent-color:var(--energy);height:28px;margin:0;background:transparent}
+input[type=range]:focus-visible,button:focus-visible,a:focus-visible{outline:2px solid var(--chip);outline-offset:3px}
+.readout{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:6px}
+.ro{background:var(--surface-2);border-radius:10px;padding:12px 14px;min-width:0}
+.ro .k{font-size:.8rem;color:var(--muted);line-height:1.5}
+.ro .v{font-family:var(--f-mono);direction:ltr;text-align:right;font-weight:600;font-size:1.15rem;margin-top:2px;overflow-wrap:anywhere}
+.ro .s{font-size:.82rem;color:var(--muted);margin-top:2px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.chipbtn{font:inherit;font-size:.78rem;font-family:var(--f-mono);direction:ltr;color:var(--fg);background:var(--surface-2);border:1px solid var(--line);border-radius:999px;padding:6px 12px;cursor:pointer;min-height:36px}
+.chipbtn:hover{border-color:var(--chip)}
+.chipbtn.on{background:var(--chip);color:#04201d;border-color:var(--chip);font-weight:600}
+.btn{font:inherit;font-size:.9rem;color:var(--fg);background:var(--surface-2);border:1px solid var(--line);border-radius:8px;padding:8px 14px;cursor:pointer;min-height:40px}
+.btn:hover{border-color:var(--energy)}
+
+/* bars */
+.bars{display:grid;gap:14px}
+.bar-row{display:grid;gap:6px}
+.bar-row .t{display:flex;justify-content:space-between;gap:12px;font-size:.92rem}
+.bar-row .t b{font-family:var(--f-mono);direction:ltr;font-weight:600;color:var(--energy)}
+.track{height:12px;background:var(--surface-2);border-radius:6px;position:relative;overflow:hidden;direction:ltr}
+.fill{position:absolute;top:0;bottom:0;border-radius:6px;background:var(--chip)}
+.fill.rng{background:linear-gradient(90deg,var(--chip),var(--energy))}
+.vs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-items:end;height:200px}
+.vs .col{display:flex;flex-direction:column;justify-content:flex-end;height:100%;min-width:0}
+.vs .b{border-radius:8px 8px 0 0;min-height:8px}
+.vs .lab{font-size:.82rem;color:var(--muted);margin-top:8px;line-height:1.5}
+.vs .num{font-family:var(--f-mono);direction:ltr;text-align:right;font-weight:600;font-size:1.3rem;margin-bottom:6px}
+
+.table{width:100%;border-collapse:collapse;font-size:.92rem}
+.table th,.table td{text-align:right;padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+.table th{color:var(--muted);font-weight:500;font-size:.82rem}
+.table td.m{font-family:var(--f-mono);direction:ltr;text-align:right;white-space:nowrap;color:var(--energy)}
+.scroll-x{overflow-x:auto;min-width:0}
+
+.sim-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:18px;align-items:start}
+.verdict{margin-top:14px;padding:12px 14px;border-radius:10px;border:1px solid var(--line);background:var(--surface-2);font-size:.95rem}
+.verdict b{color:var(--energy)}
+.note{font-size:.82rem;color:var(--muted);margin-top:12px}
+
+.concl{display:grid;gap:12px;counter-reset:c}
+.concl .card{display:grid;grid-template-columns:auto 1fr;gap:14px;align-items:start}
+.concl .card::before{counter-increment:c;content:counter(c);font-family:var(--f-mono);font-weight:600;color:var(--bg);background:var(--chip);width:30px;height:30px;border-radius:8px;display:grid;place-items:center;font-size:.9rem}
+
+.src{list-style:none;padding:0;margin:0;display:grid;gap:10px}
+.src li{padding:12px 14px;border:1px solid var(--line);border-radius:10px;background:var(--surface);font-size:.92rem;overflow-wrap:anywhere}
+.src small{display:block;color:var(--muted)}
+
+footer{padding-block:40px 56px}
+.credit{display:grid;gap:6px;padding:18px;border:1px solid var(--line);border-radius:14px;background:linear-gradient(180deg,var(--surface),var(--bg))}
+.credit .who{font-family:var(--f-display);font-weight:600;font-size:1.1rem}
+.credit .meta{color:var(--muted);font-size:.9rem}
+.credit .dev{font-family:var(--f-mono);direction:ltr;text-align:right;font-size:.85rem;margin-top:8px;color:var(--chip)}
+
+@media (max-width:820px){
+  .hero-grid{grid-template-columns:1fr}
+  .cols,.cols.two,.sim-grid{grid-template-columns:1fr}
+  section{padding-block:40px}
+}
+@media (max-width:420px){
+  .readout{grid-template-columns:1fr}
+}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+</style>
+
+
+<header class="top">
+  <div class="wrap">
+    <div class="brand"><i></i>open source
+      </div>
+    <nav class="nav" aria-label="أقسام الموقع">
+      <a href="#law">القانون</a>
+      <a href="#efficiency">الكفاءة</a>
+      <a href="#demand">الطلب</a>
+      <a href="#sim">المحاكاة</a>
+      <a href="#concl">الخلاصة</a>
+      <a href="#sources">المصادر</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+<div class="hero">
+  <div class="wrap hero-grid">
+    <div>
+      <div class="eyebrow">المشروع البحثي 1 · البرمجة والذكاء الاصطناعي</div>
+      <h1>قانون مور <span>وطاقة الخوادم</span></h1>
+      <p class="lead">بين كفاءة المعالجات والطلب المتزايد على الحوسبة. كل شريحة جديدة تفعل أكثر بطاقة أقل، ومع ذلك تستهلك مراكز البيانات كهرباء أكثر كل عام. هذا الموقع يشرح لماذا.</p>
+      <div class="question"><b>سؤال البحث</b><span>هل تكفي كفاءة المعالجات وحدها لمواكبة الطلب المتزايد على الحوسبة؟</span></div>
+      <div class="kpis">
+        <div class="kpi c"><div class="n">2,300 <em>→</em> 208B</div><div class="l">ترانزستورات الشريحة من Intel 4004 (1971) إلى NVIDIA B200 (2024)</div></div>
+        <div class="kpi e"><div class="n">415 <em>→</em> 945 TWh</div><div class="l">استهلاك مراكز البيانات للكهرباء من 2024 إلى توقع 2030</div></div>
+      </div>
+    </div>
+    <div class="stage" id="stage1" aria-label="شريحة ثلاثية الأبعاد تتحرك مع المؤشر">
+      <canvas id="c1"></canvas>
+      <div class="tag">drag / move · 3D chip</div>
+    </div>
+  </div>
+</div>
+
+<section id="law">
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="eyebrow">01 · القانون</div>
+      <h2>عدد الترانزستورات يتضاعف كل عامين تقريباً</h2>
+      <p>في 1965 لاحظ جوردون مور أن عدد المكونات في الشريحة يتضاعف كل عام تقريباً. في 1975 عدّل ملاحظته إلى التضاعف كل عامين. ليس قانوناً فيزيائياً، بل ملاحظة صناعية صارت هدفاً تسعى إليه الشركات.</p>
+    </div>
+
+    <div class="panel">
+      <div class="legend"><span><i></i> مسار قانون مور (يبدأ من 2,300 في 1971)</span><span><i class="d"></i> معالجات حقيقية (أرقام تقريبية)</span></div>
+      <div class="chart"><svg id="chart1" viewBox="0 0 560 360" role="img" aria-label="مخطط لوغاريتمي لعدد الترانزستورات من 1971 إلى 2030"></svg></div>
+
+      <div class="ctrl" style="margin-top:18px">
+        <label for="yr">اسحب لتختار السنة <b id="yrv">2024</b></label>
+        <input type="range" id="yr" min="1971" max="2030" step="1" value="2024">
+      </div>
+      <div class="readout">
+        <div class="ro"><div class="k">حسب قانون مور في هذه السنة</div><div class="v" id="ro1">—</div><div class="s">ترانزستور في الشريحة الواحدة</div></div>
+        <div class="ro"><div class="k">أحدث معالج حقيقي حتى هذه السنة</div><div class="v" id="ro2">—</div><div class="s" id="ro2s">—</div></div>
+      </div>
+      <div class="chips" id="chips" role="group" aria-label="اختر معالجاً"></div>
+      <p class="note">المحور الرأسي لوغاريتمي: كل خط أفقي يساوي عشرة أضعاف الخط الذي تحته. المسار يصل إلى نحو 218 مليار ترانزستور عند 2024، وهو قريب من أكبر الشرائح الحالية.</p>
+    </div>
+  </div>
+</section>
+
+<section id="efficiency">
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="eyebrow">02 · الكفاءة</div>
+      <h2>ماذا تغيّر بعد 2005؟</h2>
+      <p>الترانزستور الأصغر كان يعني دائماً سرعة أعلى واستهلاكاً أقل. هذه الميزة هي التي جعلت الحواسيب أسرع دون أن تسخن أكثر. ثم توقف جزء منها.</p>
+    </div>
+    <div class="cols">
+      <div class="card"><h3>انتهاء مقياس دينارد</h3><p>مع تصغير الترانزستور كان جهد التشغيل يقل فتبقى كثافة القدرة ثابتة. في منتصف العقد الأول من الألفية أصبح تسرّب التيار كبيراً، فتوقفت سرعات المعالجات عند بضعة غيغاهرتز.</p></div>
+      <div class="card"><h3>أنوية متعددة بدل سرعة أعلى</h3><p>بدل رفع السرعة، وضعت الشركات عدة أنوية في الشريحة نفسها. الأداء ما زال يزيد، لكن البرامج يجب أن تُكتب لتعمل بالتوازي.</p></div>
+      <div class="card"><h3>مسرّعات متخصصة</h3><p>معالجات الرسوميات ورقاقات الذكاء الاصطناعي تنفّذ عملية واحدة بكفاءة عالية، فتعطي أداء أكبر لكل واط. لهذا تقوم عليها نماذج الذكاء الاصطناعي الحديثة.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="demand">
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="eyebrow">03 · الطلب</div>
+      <h2>الكفاءة تتحسن، والطلب ينمو أسرع</h2>
+      <p>تقدّر وكالة الطاقة الدولية (IEA) أن مراكز البيانات استهلكت نحو 415 تيراواط ساعة في 2024، أي حوالي 1.5% من كهرباء العالم. وتتوقع في السيناريو الأساسي أن يصل الرقم إلى نحو 945 تيراواط ساعة في 2030، بنمو قريب من 15% سنوياً.</p>
+    </div>
+
+    <div class="cols two">
+      <div class="panel">
+        <h3 style="font-size:1.05rem;margin-bottom:6px">أين تذهب الكهرباء داخل مركز البيانات؟</h3>
+        <p class="note" style="margin:0 0 16px">النسب تقريبية وتختلف حسب نوع المركز.</p>
+        <div class="bars">
+          <div class="bar-row"><div class="t"><span>الخوادم (المعالجات)</span><b>≈ 60%</b></div><div class="track"><div class="fill" style="inset-inline-start:auto;left:0;width:60%"></div></div></div>
+          <div class="bar-row"><div class="t"><span>التبريد</span><b>7% – 30%+</b></div><div class="track"><div class="fill rng" style="left:7%;width:23%"></div></div></div>
+          <div class="bar-row"><div class="t"><span>التخزين</span><b>≈ 5%</b></div><div class="track"><div class="fill" style="left:0;width:5%"></div></div></div>
+          <div class="bar-row"><div class="t"><span>الشبكات</span><b>حتى 5%</b></div><div class="track"><div class="fill" style="left:0;width:5%"></div></div></div>
+        </div>
+        <p class="note">التبريد يبلغ نحو 7% في مراكز الحوسبة الضخمة الكفؤة، ويتجاوز 30% في مراكز المؤسسات الأقل كفاءة.</p>
+      </div>
+
+      <div class="panel">
+        <h3 style="font-size:1.05rem;margin-bottom:6px">النمو حتى 2030 حسب نوع الخادم</h3>
+        <p class="note" style="margin:0 0 16px">نمو سنوي: 30% لخوادم التسريع (الذكاء الاصطناعي) و9% للخوادم التقليدية.</p>
+        <div class="vs" id="vs">
+          <div class="col"><div class="num" id="vsA" style="color:var(--energy)">—</div><div class="b" id="vsAb" style="background:var(--energy)"></div><div class="lab">خوادم التسريع</div></div>
+          <div class="col"><div class="num" id="vsB" style="color:var(--chip)">—</div><div class="b" id="vsBb" style="background:var(--chip)"></div><div class="lab">خوادم تقليدية</div></div>
+        </div>
+        <p class="note">الأرقام هي مضاعفة الاستهلاك بين 2024 و2030 عند استمرار معدل النمو نفسه.</p>
+      </div>
+    </div>
+
+    <div class="panel" style="margin-top:14px">
+      <h3 style="font-size:1.05rem;margin-bottom:10px">سيناريوهات الوكالة</h3>
+      <div class="scroll-x">
+      <table class="table">
+        <thead><tr><th>السيناريو</th><th>الفكرة</th><th>الاستهلاك المتوقع</th></tr></thead>
+        <tbody>
+          <tr><td>الأساسي</td><td>نمو قوي لكن مقيّد بسلاسل الإمداد والشبكات</td><td class="m">≈ 945 TWh / 2030</td></tr>
+          <tr><td>الاندفاع (Lift-Off)</td><td>تبنٍّ أسرع للذكاء الاصطناعي</td><td class="m">&gt; 1,700 TWh / 2035</td></tr>
+          <tr><td>الرياح المعاكسة</td><td>تباطؤ في تبنّي الذكاء الاصطناعي</td><td class="m">≈ 700 TWh (ثبات)</td></tr>
+        </tbody>
+      </table>
+      </div>
+      <p class="note">تحديث نوفمبر 2026: ذكرت الوكالة أن استهلاك مراكز البيانات نما 17% في 2025، وأن الفحم والغاز يوفران نحو 60% من الكهرباء المغذية لها. وأبقت توقع 2030 قرب 1,000 تيراواط ساعة.</p>
+    </div>
+  </div>
+</section>
+
+<section id="sim">
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="eyebrow">04 · المحاكاة</div>
+      <h2>جرّب بنفسك: من يسبق، الكفاءة أم الطلب؟</h2>
+      <p>غيّر نمو الطلب على الحوسبة وتحسّن الكفاءة سنوياً. ستكبر قاعة الخوادم أو تصغر حسب الاستهلاك الصافي. النموذج مبسّط: الاستهلاك يتغيّر بنسبة (1 + نمو الطلب) ÷ (1 + تحسّن الكفاءة) كل عام، ويبدأ من 415 تيراواط ساعة في 2024.</p>
+    </div>
+
+    <div class="sim-grid">
+      <div class="panel">
+        <div class="ctrl"><label for="sd">نمو الطلب على الحوسبة سنوياً <b id="sdv">24%</b></label><input type="range" id="sd" min="0" max="45" step="1" value="24"></div>
+        <div class="ctrl"><label for="se">تحسّن كفاءة الطاقة سنوياً <b id="sev">8%</b></label><input type="range" id="se" min="0" max="30" step="1" value="8"></div>
+        <div class="ctrl"><label for="sy">السنة <b id="syv">2030</b></label><input type="range" id="sy" min="2024" max="2030" step="1" value="2030"></div>
+        <div class="readout">
+          <div class="ro"><div class="k">الاستهلاك في السنة المختارة</div><div class="v" id="r1">—</div><div class="s">تيراواط ساعة</div></div>
+          <div class="ro"><div class="k">مقارنة بـ 2024</div><div class="v" id="r2">—</div><div class="s" id="r2s">—</div></div>
+        </div>
+        <div class="verdict" id="verdict"></div>
+        <div style="margin-top:12px;display:flex;gap:10px;flex-wrap:wrap"><button class="btn" id="reset" type="button">القيم القريبة من توقع الوكالة</button><button class="btn" id="eff" type="button">كفاءة مضاعفة (20%)</button></div>
+      </div>
+      <div class="panel">
+        <div class="stage" id="stage2" style="height:clamp(260px,44vw,340px)" aria-label="قاعة خوادم ثلاثية الأبعاد يزيد عدد خزائنها مع الاستهلاك">
+          <canvas id="c2"></canvas>
+          <div class="tag" id="racktag">—</div>
+        </div>
+        <div class="chart" style="margin-top:14px"><svg id="chart2" viewBox="0 0 560 280" role="img" aria-label="منحنى استهلاك مراكز البيانات من 2024 إلى 2030"></svg></div>
+        <p class="note">الحلقات تمثل توقعات الوكالة: 415 في 2024 و945 في 2030. عدد الخزائن المعروضة رمزي ويتناسب مع الاستهلاك.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="concl">
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="eyebrow">05 · الخلاصة</div>
+      <h2>ماذا نستنتج؟</h2>
+    </div>
+    <div class="concl">
+      <div class="card"><div><h3>الكفاءة وحدها لا تكفي</h3><p>كل جيل من الشرائح يعطي أداءً أكبر لكل واط، لكن الطلب على الحوسبة يرتفع أسرع من هذا التحسن، فيرتفع الاستهلاك الكلي.</p></div></div>
+      <div class="card"><div><h3>الأمر يشبه مفارقة جيفونز</h3><p>عندما يصبح استخدام المورد أرخص وأكفأ يزداد الإقبال عليه. حوسبة أرخص تعني نماذج أكبر وتطبيقات أكثر.</p></div></div>
+      <div class="card"><div><h3>الحل مزيج من عدة أشياء</h3><p>شرائح أكفأ، وبرمجيات ونماذج أخف، وتبريد أذكى، ومصادر طاقة أنظف، ونقل جزء من الحوسبة إلى الأجهزة القريبة من المستخدم. وهذا ما يناقشه المشروع التالي عن الحوسبة الطرفية والمدن الذكية.</p></div></div>
+    </div>
+  </div>
+</section>
+
+<section id="sources">
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="eyebrow">المصادر</div>
+      <h2>من أين جاءت الأرقام؟</h2>
+    </div>
+    <ul class="src">
+      <li><a href="https://www.iea.org/reports/energy-and-ai/energy-demand-from-ai" target="_blank" rel="noopener">IEA · Energy and AI: Energy demand from AI</a><small>الاستهلاك 2024 والتوقعات والسيناريوهات وتوزيع الاستهلاك داخل المركز.</small></li>
+      <li><a href="https://www.spglobal.com/energy/en/news-research/latest-news/electric-power/111926-ai-boom-set-to-double-data-center-power-demand-by-2030-iea" target="_blank" rel="noopener">S&amp;P Global · AI boom set to double data center power demand by 2030</a><small>تحديث الوكالة بتاريخ 19 نوفمبر 2026.</small></li>
+      <li>أعداد الترانزستورات: أرقام تقريبية منشورة من الشركات المصنّعة (Intel وApple وNVIDIA).<small>مسار قانون مور محسوب: 2,300 × 2^((السنة − 1971) ÷ 2).</small></li>
+    </ul>
+  </div>
+</section>
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+(function(){
+  var fmt=function(n){return Math.round(n).toLocaleString('en-US');};
+  var human=function(n){
+    if(n>=1e9)return (n/1e9).toFixed(n>=1e11?0:1)+' مليار';
+    if(n>=1e6)return (n/1e6).toFixed(n>=1e8?0:1)+' مليون';
+    if(n>=1e3)return (n/1e3).toFixed(n>=1e5?0:1)+' ألف';
+    return String(Math.round(n));
+  };
+  var reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var $=function(id){return document.getElementById(id);};
+
+  /* ---------- Chart 1: Moore's law ---------- */
+  var pts=[[1971,2300,'Intel 4004'],[1978,29000,'Intel 8086'],[1985,275000,'Intel 386'],[1993,3.1e6,'Pentium'],[2000,42e6,'Pentium 4'],[2006,291e6,'Core 2 Duo'],[2010,1.17e9,'Core i7 980X'],[2020,16e9,'Apple M1'],[2022,80e9,'NVIDIA H100'],[2024,208e9,'NVIDIA B200']];
+  var trend=function(y){return 2300*Math.pow(2,(y-1971)/2);};
+  var W=560,H=360,L=54,R=14,T=14,B=34,LMIN=3,LMAX=12.5;
+  var X=function(y){return L+(y-1970)/60*(W-L-R);};
+  var Y=function(n){return T+(1-(Math.log10(n)-LMIN)/(LMAX-LMIN))*(H-T-B);};
+  var labs=['1K','10K','100K','1M','10M','100M','1B','10B','100B','1T'];
+  var s='';
+  for(var p=3;p<=12;p++){var yy=Y(Math.pow(10,p));s+='<line class="gridl'+((p%3)?' minor':'')+'" x1="'+L+'" x2="'+(W-R)+'" y1="'+yy+'" y2="'+yy+'"/><text class="axis" x="'+(L-8)+'" y="'+(yy+4)+'" text-anchor="end">'+labs[p-3]+'</text>';}
+  for(var y=1970;y<=2030;y+=10){s+='<text class="axis" x="'+X(y)+'" y="'+(H-10)+'" text-anchor="middle">'+y+'</text>';}
+  var d='';for(var q=1971;q<=2030;q++){d+=(q===1971?'M':'L')+X(q).toFixed(1)+' '+Y(trend(q)).toFixed(1);}
+  s+='<path class="trend" d="'+d+'"/>';
+  s+='<line class="mk" id="mk" x1="0" x2="0" y1="'+T+'" y2="'+(H-B)+'"/><circle class="mkdot" id="mkd" r="6" cx="0" cy="0"/>';
+  pts.forEach(function(a,i){s+='<circle class="pt" data-i="'+i+'" r="5.5" cx="'+X(a[0]).toFixed(1)+'" cy="'+Y(a[1]).toFixed(1)+'"/>';});
+  $('chart1').innerHTML=s;
+  var chipsEl=$('chips');
+  pts.forEach(function(a,i){var b=document.createElement('button');b.type='button';b.className='chipbtn';b.dataset.i=i;b.textContent=a[0]+' · '+a[2];chipsEl.appendChild(b);});
+  function setYear(yv){
+    yv=+yv;$('yr').value=yv;$('yrv').textContent=yv;
+    var x=X(yv),yt=Y(trend(yv));
+    $('mk').setAttribute('x1',x);$('mk').setAttribute('x2',x);
+    $('mkd').setAttribute('cx',x);$('mkd').setAttribute('cy',yt);
+    $('ro1').textContent=fmt(trend(yv));
+    var idx=-1;pts.forEach(function(a,i){if(a[0]<=yv)idx=i;});
+    if(idx<0){$('ro2').textContent='—';$('ro2s').textContent='لا يوجد معالج مسجّل قبل 1971';}
+    else{$('ro2').textContent=fmt(pts[idx][1]);$('ro2s').textContent=pts[idx][2]+' · '+pts[idx][0]+' · ≈ '+human(pts[idx][1]);}
+    Array.prototype.forEach.call(document.querySelectorAll('.pt'),function(c){c.classList.toggle('on',+c.dataset.i===idx);});
+    Array.prototype.forEach.call(chipsEl.children,function(c){c.classList.toggle('on',+c.dataset.i===idx);});
+  }
+  $('yr').addEventListener('input',function(e){setYear(e.target.value);});
+  chipsEl.addEventListener('click',function(e){var b=e.target.closest('.chipbtn');if(b)setYear(pts[+b.dataset.i][0]);});
+  $('chart1').addEventListener('click',function(e){var c=e.target.closest('.pt');if(c)setYear(pts[+c.dataset.i][0]);});
+  setYear(2024);
+
+  /* ---------- Growth bars ---------- */
+  var gA=Math.pow(1.30,6),gB=Math.pow(1.09,6);
+  $('vsA').textContent='×'+gA.toFixed(1);$('vsB').textContent='×'+gB.toFixed(1);
+  $('vsAb').style.height=(gA/gA*150)+'px';$('vsBb').style.height=(gB/gA*150)+'px';
+
+  /* ---------- Simulator ---------- */
+  var BASE=415;
+  var sim={d:24,e:8,y:2030};
+  var model=function(yr){return BASE*Math.pow((1+sim.d/100)/(1+sim.e/100),yr-2024);};
+  var W2=560,H2=280,L2=54,R2=14,T2=14,B2=34;
+  function drawChart2(){
+    var mx=0;for(var yr=2024;yr<=2030;yr++)mx=Math.max(mx,model(yr));
+    var ymax=Math.max(1200,Math.ceil(mx*1.1/400)*400);
+    var step=ymax>2400?800:400;
+    var xx=function(v){return L2+(v-2024)/6*(W2-L2-R2);};
+    var yy=function(v){return T2+(1-v/ymax)*(H2-T2-B2);};
+    var h='';
+    for(var g=0;g<=ymax;g+=step){h+='<line class="gridl" x1="'+L2+'" x2="'+(W2-R2)+'" y1="'+yy(g)+'" y2="'+yy(g)+'"/><text class="axis" x="'+(L2-8)+'" y="'+(yy(g)+4)+'" text-anchor="end">'+g+'</text>';}
+    for(var yr2=2024;yr2<=2030;yr2++){h+='<text class="axis" x="'+xx(yr2)+'" y="'+(H2-10)+'" text-anchor="middle">'+yr2+'</text>';}
+    var line='',area='';
+    for(var k=2024;k<=2030;k++){line+=(k===2024?'M':'L')+xx(k).toFixed(1)+' '+yy(model(k)).toFixed(1);}
+    area=line+'L'+xx(2030)+' '+yy(0)+'L'+xx(2024)+' '+yy(0)+'Z';
+    h+='<path d="'+area+'" fill="var(--energy)" opacity=".12"/><path d="'+line+'" fill="none" stroke="var(--energy)" stroke-width="2.5"/>';
+    h+='<circle cx="'+xx(2024)+'" cy="'+yy(415)+'" r="9" fill="none" stroke="var(--chip)" stroke-width="2"/><circle cx="'+xx(2030)+'" cy="'+yy(945)+'" r="9" fill="none" stroke="var(--chip)" stroke-width="2"/>';
+    h+='<text class="axis" x="'+(xx(2024)+14)+'" y="'+(yy(415)-12)+'" style="fill:var(--chip)">IEA 415</text><text class="axis" x="'+(xx(2030)-14)+'" y="'+(yy(945)-14)+'" text-anchor="end" style="fill:var(--chip)">IEA 945</text>';
+    h+='<circle cx="'+xx(sim.y)+'" cy="'+yy(model(sim.y))+'" r="6" fill="var(--energy)" stroke="var(--bg)" stroke-width="2"/>';
+    $('chart2').innerHTML=h;
+  }
+  function updateSim(){
+    sim.d=+$('sd').value;sim.e=+$('se').value;sim.y=+$('sy').value;
+    $('sdv').textContent=sim.d+'%';$('sev').textContent=sim.e+'%';$('syv').textContent=sim.y;
+    var v=model(sim.y),ratio=v/BASE,net=((1+sim.d/100)/(1+sim.e/100)-1)*100;
+    $('r1').textContent=fmt(v);
+    $('r2').textContent='×'+ratio.toFixed(2);
+    $('r2s').textContent='نمو صافي '+(net>=0?'+':'')+net.toFixed(1)+'% سنوياً';
+    var msg;
+    if(Math.abs(net)<0.5){msg='<b>تعادل.</b> تحسّن الكفاءة يعادل نمو الطلب، فيبقى الاستهلاك ثابتاً تقريباً.';}
+    else if(net<0){msg='<b>الكفاءة تسبق الطلب.</b> الاستهلاك ينخفض رغم أن الحوسبة تزيد.';}
+    else{msg='<b>الطلب يسبق الكفاءة.</b> حتى مع التحسن يرتفع الاستهلاك الكلي بنحو '+net.toFixed(1)+'% كل عام.';}
+    $('verdict').innerHTML=msg;
+    drawChart2();
+    setDC(ratio);
+  }
+  ['sd','se','sy'].forEach(function(id){$(id).addEventListener('input',updateSim);});
+  $('reset').addEventListener('click',function(){$('sd').value=24;$('se').value=8;$('sy').value=2030;updateSim();});
+  $('eff').addEventListener('click',function(){$('se').value=20;updateSim();});
+
+  /* ---------- 3D ---------- */
+  var webgl=!!window.THREE;
+  var dcRatio=1,setDC=function(r){dcRatio=r;};
+  if(!webgl){
+    ['stage1','stage2'].forEach(function(id){var f=document.createElement('div');f.className='fallback';f.textContent='تعذّر تحميل العرض ثلاثي الأبعاد على هذا الجهاز.';$(id).appendChild(f);});
+    updateSim();return;
+  }
+  var THREE=window.THREE;
+  var col=function(h){return new THREE.Color(h);};
+  var cCyan=col(0x4fd6c8),cAmber=col(0xffb23e),cHot=col(0xff6a4a),cDark=col(0x0c3a40);
+
+  function mk(canvasId,stageId,fov,camPos){
+    var cv=$(canvasId),st=$(stageId);
+    var r=new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:true});
+    r.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
+    var sc=new THREE.Scene();
+    var cm=new THREE.PerspectiveCamera(fov,1,0.1,100);cm.position.set(camPos[0],camPos[1],camPos[2]);
+    var o={r:r,sc:sc,cm:cm,vis:true,st:st};
+    function fit(){var w=st.clientWidth,h=st.clientHeight;if(!w||!h)return;r.setSize(w,h,false);cm.aspect=w/h;cm.updateProjectionMatrix();o.dirty=true;}
+    if(window.ResizeObserver)new ResizeObserver(fit).observe(st);else window.addEventListener('resize',fit);
+    fit();
+    if(window.IntersectionObserver)new IntersectionObserver(function(en){o.vis=en[0].isIntersecting;},{threshold:0}).observe(st);
+    return o;
+  }
+
+  /* hero chip */
+  var A=mk('c1','stage1',36,[0,5.4,7.6]);
+  A.sc.add(new THREE.AmbientLight(0x7fa0a8,0.7));
+  var pl1=new THREE.PointLight(0x4fd6c8,2.4,40);pl1.position.set(-4,5,3);A.sc.add(pl1);
+  var pl2=new THREE.PointLight(0xffb23e,1.8,40);pl2.position.set(5,3,-3);A.sc.add(pl2);
+  var chip=new THREE.Group();A.sc.add(chip);
+  var base=new THREE.Mesh(new THREE.BoxGeometry(5,0.3,5),new THREE.MeshStandardMaterial({color:0x14262c,metalness:0.7,roughness:0.35}));chip.add(base);
+  var die=new THREE.Mesh(new THREE.BoxGeometry(3.3,0.14,3.3),new THREE.MeshStandardMaterial({color:0x0b1a1f,metalness:0.9,roughness:0.25}));die.position.y=0.22;chip.add(die);
+  var N=28,dum=new THREE.Object3D();
+  var tr=new THREE.InstancedMesh(new THREE.BoxGeometry(0.085,0.05,0.085),new THREE.MeshBasicMaterial({color:0xffffff}),N*N);
+  for(var i=0;i<N;i++)for(var j=0;j<N;j++){dum.position.set((i-(N-1)/2)*0.108,0.34,(j-(N-1)/2)*0.108);dum.updateMatrix();tr.setMatrixAt(i*N+j,dum.matrix);tr.setColorAt(i*N+j,cDark);}
+  chip.add(tr);
+  var pins=new THREE.InstancedMesh(new THREE.BoxGeometry(0.1,0.06,0.3),new THREE.MeshStandardMaterial({color:0xb8924a,metalness:0.85,roughness:0.3}),18*4);
+  var pi=0;
+  for(var s2=0;s2<4;s2++)for(var k2=0;k2<18;k2++){
+    var t2=(k2-8.5)*0.25;dum.rotation.set(0,0,0);
+    if(s2===0)dum.position.set(t2,0.02,2.65);
+    if(s2===1)dum.position.set(t2,0.02,-2.65);
+    if(s2===2){dum.position.set(2.65,0.02,t2);dum.rotation.y=Math.PI/2;}
+    if(s2===3){dum.position.set(-2.65,0.02,t2);dum.rotation.y=Math.PI/2;}
+    dum.updateMatrix();pins.setMatrixAt(pi++,dum.matrix);
+  }
+  dum.rotation.set(0,0,0);chip.add(pins);
+  var pg=new THREE.BufferGeometry(),pa=new Float32Array(420*3);
+  for(var m=0;m<420;m++){var rr=5+Math.random()*5,th=Math.random()*6.283,ph=Math.acos(2*Math.random()-1);pa[m*3]=rr*Math.sin(ph)*Math.cos(th);pa[m*3+1]=rr*Math.cos(ph)*0.6;pa[m*3+2]=rr*Math.sin(ph)*Math.sin(th);}
+  pg.setAttribute('position',new THREE.BufferAttribute(pa,3));
+  var dust=new THREE.Points(pg,new THREE.PointsMaterial({color:0x4fd6c8,size:0.045,transparent:true,opacity:0.55}));A.sc.add(dust);
+  var mx=0,my=0,tx=0,ty=0;
+  A.st.addEventListener('pointermove',function(e){var b=A.st.getBoundingClientRect();tx=((e.clientX-b.left)/b.width-0.5)*2;ty=((e.clientY-b.top)/b.height-0.5)*2;});
+  A.st.addEventListener('pointerleave',function(){tx=0;ty=0;});
+  var tmp=new THREE.Color();
+  function frameA(t){
+    mx+=(tx-mx)*0.06;my+=(ty-my)*0.06;
+    chip.rotation.y=t*0.18+mx*0.7;chip.rotation.x=my*0.28;chip.position.y=Math.sin(t*0.9)*0.1;
+    dust.rotation.y=t*0.03;
+    for(var i=0;i<N;i++)for(var j=0;j<N;j++){
+      var w=0.5+0.5*Math.sin(t*1.7-(i+j)*0.42);
+      var hot=Math.pow(0.5+0.5*Math.sin(t*0.6+i*0.9)*Math.sin(t*0.5+j*0.8),6);
+      tmp.copy(cDark).lerp(cCyan,w*w);
+      tmp.lerp(cAmber,hot*0.9);
+      tr.setColorAt(i*N+j,tmp);
+    }
+    tr.instanceColor.needsUpdate=true;
+    A.r.render(A.sc,A.cm);
+  }
+
+  /* data center */
+  var Bd=mk('c2','stage2',40,[0,7,13]);
+  Bd.sc.fog=new THREE.Fog(0x080d10,14,32);
+  Bd.sc.add(new THREE.AmbientLight(0x7fa0a8,0.8));
+  var dl=new THREE.DirectionalLight(0xffffff,0.7);dl.position.set(3,10,6);Bd.sc.add(dl);
+  var dpl=new THREE.PointLight(0x4fd6c8,1.6,30);dpl.position.set(0,5,4);Bd.sc.add(dpl);
+  var floor=new THREE.Mesh(new THREE.PlaneGeometry(30,20),new THREE.MeshStandardMaterial({color:0x0a1317,metalness:0.3,roughness:0.8}));floor.rotation.x=-Math.PI/2;Bd.sc.add(floor);
+  var grid=new THREE.GridHelper(30,30,0x22373f,0x142229);grid.position.y=0.01;Bd.sc.add(grid);
+  var COLS=12,ROWS=8,MAXR=COLS*ROWS,slots=[];
+  for(var rw=0;rw<ROWS;rw++)for(var cl=0;cl<COLS;cl++)slots.push({c:cl,r:rw,d:Math.hypot(cl-5.5,(rw-3.5)*1.5)});
+  slots.sort(function(a,b){return a.d-b.d;});
+  var racks=new THREE.InstancedMesh(new THREE.BoxGeometry(0.8,1.8,0.9),new THREE.MeshStandardMaterial({color:0x16262c,metalness:0.6,roughness:0.5}),MAXR);
+  var LEDS=5,leds=new THREE.InstancedMesh(new THREE.BoxGeometry(0.56,0.07,0.02),new THREE.MeshBasicMaterial({color:0xffffff}),MAXR*LEDS);
+  var phase=[];
+  for(var q2=0;q2<MAXR;q2++){
+    var sl=slots[q2],px=(sl.c-5.5)*1.3,pz=(sl.r-3.5)*2.0+(sl.r>=4?0.5:-0.5);
+    dum.position.set(px,0.9,pz);dum.rotation.set(0,0,0);dum.updateMatrix();racks.setMatrixAt(q2,dum.matrix);
+    for(var l=0;l<LEDS;l++){dum.position.set(px,0.35+l*0.3,pz+0.46);dum.updateMatrix();leds.setMatrixAt(q2*LEDS+l,dum.matrix);leds.setColorAt(q2*LEDS+l,cCyan);phase.push(Math.random()*6.283);}
+  }
+  Bd.sc.add(racks);Bd.sc.add(leds);
+  var load=0,shown=12;
+  setDC=function(ratio){
+    dcRatio=ratio;
+    shown=Math.max(3,Math.min(MAXR,Math.round(12*ratio)));
+    load=Math.max(0,Math.min(1,(ratio-1)/2.2));
+    racks.count=shown;leds.count=shown*LEDS;
+    $('racktag').textContent=shown+' racks · ×'+ratio.toFixed(2);
+    Bd.dirty=true;
+  };
+  function frameB(t){
+    var a=Math.sin(t*0.22)*0.6;
+    Bd.cm.position.set(Math.sin(a)*13.5,7.2,Math.cos(a)*13.5);Bd.cm.lookAt(0,0.6,0);
+    for(var i=0;i<shown*LEDS;i++){
+      var b=0.3+0.7*(0.5+0.5*Math.sin(t*(1.5+(phase[i]%3))+phase[i]*7));
+      tmp.copy(cCyan).lerp(cAmber,Math.min(1,load*1.6));
+      if(load>0.6)tmp.lerp(cHot,(load-0.6)*1.6);
+      tmp.multiplyScalar(b);
+      leds.setColorAt(i,tmp);
+    }
+    leds.instanceColor.needsUpdate=true;
+    dpl.color.copy(cCyan).lerp(cAmber,load);
+    Bd.r.render(Bd.sc,Bd.cm);
+  }
+
+  racks.instanceMatrix.needsUpdate=true;leds.instanceMatrix.needsUpdate=true;
+  updateSim();
+
+  if(reduce){
+    frameA(1.2);frameB(1.2);
+    var rr2=function(){frameA(1.2);frameB(1.2);};
+    ['sd','se','sy'].forEach(function(id){$(id).addEventListener('input',rr2);});
+    window.addEventListener('resize',rr2);
+  }else{
+    (function loop(ms){
+      var t=ms/1000;
+      if(A.vis)frameA(t);
+      if(Bd.vis)frameB(t);
+      requestAnimationFrame(loop);
+    })(0);
+  }
+})();
+</script>
+
+</body></html>
